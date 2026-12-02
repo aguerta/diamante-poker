@@ -1,0 +1,71 @@
+:root {
+  color-scheme: dark;
+
+  /* Surface & Canvas */
+  --bg-canvas: #090d14;
+  --bg-elevated: #111824;
+  --bg-card: #161f2e;
+  --bg-card-hover: #1d293d;
+  --bg-subtle: rgba(255, 255, 255, 0.04);
+  --bg-input: #0c121c;
+
+  /* Borders */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-focus: #38bdf8;
+
+  /* Text */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Brand & Diamante Accents */
+  --accent-diamond: #38bdf8;
+  --accent-diamond-soft: rgba(56, 189, 248, 0.14);
+  --accent-gold: #f59e0b;
+  --accent-gold-soft: rgba(245, 158, 11, 0.14);
+  --accent-emerald: #10b981;
+  --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+  --accent-danger: #ef4444;
+  --accent-danger-soft: rgba(239, 68, 68, 0.14);
+
+  /* Felt Table */
+  --felt-center: #14533c;
+  --felt-edge: #0a2e22;
+  --felt-rail: #1e293b;
+  --felt-rail-border: #334155;
+
+  /* Manual 13x13 Matrix Colors */
+  --grid-strong: #15803d;
+  --grid-strong-text: #ecfdf5;
+  --grid-standard: #0284c7;
+  --grid-standard-text: #f0f9ff;
+  --grid-optional: #ca8a04;
+  --grid-optional-text: #fefce8;
+  --grid-fold: #1e293b;
+  --grid-fold-text: #64748b;
+
+  /* Defense Matrix Colors */
+  --grid-3bet: #dc2626;
+  --grid-call: #0284c7;
+
+  /* Suits */
+  --suit-spade: #e2e8f0;
+  --suit-heart: #f43f5e;
+  --suit-diamond-2c: #f43f5e;
+  --suit-diamond-4c: #38bdf8;
+  --suit-club-2c: #e2e8f0;
+  --suit-club-4c: #22c55e;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii & Shadows */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-glow-diamond: 0 0 0 1px rgba(56, 189, 248, 0.3), 0 8px 30px rgba(56, 189, 248, 0.12);
+}
