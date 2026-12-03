@@ -139,15 +139,26 @@ export function buildBloqueA(): ExamQuestion[] {
     });
   });
 
-  const lateSeats = ['Penúltimo (mesa de 6)', 'Súper-BTN (mesa de 6)', 'Penúltimo (mesa de 8)', 'Súper-BTN (mesa de 7)'];
-  for (let i = 0; i < 105; i++) {
+  const lateSeats = [
+    'Penúltimo (mesa de 4)',
+    'Súper-BTN (mesa de 4)',
+    'Penúltimo (mesa de 5)',
+    'Súper-BTN (mesa de 5)',
+    'Penúltimo (mesa de 6)',
+    'Súper-BTN (mesa de 6)',
+    'Penúltimo (mesa de 7)',
+    'Súper-BTN (mesa de 7)',
+    'Penúltimo (mesa de 8)',
+    'Súper-BTN (mesa de 8)',
+  ];
+  for (let i = 0; i < 169; i++) {
     const hand = all169[(i * 13 + 5) % all169.length];
     const tier = getOpeningTier('late', hand);
     for (const deep of [true, false]) {
-      const seat = lateSeats[(i + (deep ? 0 : 1)) % lateSeats.length];
+      const seat = lateSeats[(i * 3 + (deep ? 0 : 1)) % lateSeats.length];
       const stackTxt = deep
-        ? 'hay rivales con S/ 70–100 en la mano'
-        : 'solo quedan pilas cortas de S/ 4–8';
+        ? `hay rivales con S/ ${70 + (i % 4) * 10} en la mano`
+        : `solo quedan pilas cortas de S/ ${4 + (i % 5)}`;
       const shouldPlay = tier === 'strong' || tier === 'standard' || (tier === 'optional' && deep);
       rfiLate.push({
         id: `a-late-${hand}-${deep ? 'd' : 's'}-${i}`,
@@ -321,22 +332,58 @@ export function buildBloqueA(): ExamQuestion[] {
     });
   }
 
-  // Add extra IP vs OOP & Súper-BTN rules to ensure >= 200
-  for (let p1 = 1; p1 <= 7; p1++) {
-    for (let p2 = p1 + 1; p2 <= 8; p2++) {
+  // Add extra IP vs OOP & Súper-BTN rules across table sizes 3..8 to ensure >= 200
+  for (const tbl of [3, 4, 5, 6, 7, 8]) {
+    for (let p1 = 1; p1 < tbl; p1++) {
+      for (let p2 = p1 + 1; p2 <= tbl; p2++) {
+        positionsList.push({
+          id: `a-pos-cmp-${tbl}-${p1}-${p2}`,
+          block: 'Bloque A',
+          category: 'positions',
+          topic: 'Comparación Horaria IP/OOP',
+          question: `En una mesa de ${tbl} jugadores, el asiento ${p2}.º en hablar enfrenta al asiento ${p1}.º en el Flop. ¿Quién tiene la ventaja de hablar último (IP)?`,
+          options: [
+            { key: 'a', text: `El ${p2}.º en hablar (IP)` },
+            { key: 'b', text: `El ${p1}.º en hablar (IP)` },
+            { key: 'c', text: 'Ambos hablan al mismo tiempo' },
+          ],
+          correct: 'a',
+          explanation: `Quien habla más tarde en el orden horario (${p2}.º frente a ${p1}.º) actúa último (IP) en Flop, Turn y River.`,
+        });
+      }
+    }
+    positionsList.push({
+      id: `a-pos-sbtn-${tbl}`,
+      block: 'Bloque A',
+      category: 'positions',
+      topic: 'Súper-Botón',
+      question: `En una mesa de ${tbl} amigos sin ciegas, ¿cuántos rivales actúan DESPUÉS del Súper-Botón en Preflop, Flop, Turn y River?`,
+      options: [
+        { key: 'a', text: 'Ninguno (0): es el último absoluto en las 4 calles' },
+        { key: 'b', text: '1 rival (la Ciega Grande)' },
+        { key: 'c', text: '2 rivales (SB y BB)' },
+      ],
+      correct: 'a',
+      explanation: `Sin ciegas forzadas, el Súper-Botón habla último en las 4 rondas.`,
+    });
+  }
+  for (let tbl = 5; tbl <= 8; tbl++) {
+    for (let seatNum = 1; seatNum <= tbl; seatNum++) {
+      const catLabel =
+        seatNum <= 2 ? 'Inicio (Cuadrícula 1)' : seatNum >= tbl - 1 ? 'Final (Cuadrícula 3)' : 'Medio (Cuadrícula 2)';
       positionsList.push({
-        id: `a-pos-cmp-${p1}-${p2}`,
+        id: `a-pos-num-${tbl}-${seatNum}`,
         block: 'Bloque A',
         category: 'positions',
-        topic: 'Comparación Horaria IP/OOP',
-        question: `En una mesa de 8 jugadores, el asiento ${p2}.º en hablar enfrenta al asiento ${p1}.º en el Flop. ¿Quién tiene la ventaja de hablar último (IP)?`,
+        topic: 'Ubicación Numérica',
+        question: `Mesa de ${tbl} jugadores en orden horario. Te toca ser el #${seatNum} en hablar. ¿A qué bloque pertenece tu asiento?`,
         options: [
-          { key: 'a', text: `El ${p2}.º en hablar (IP)` },
-          { key: 'b', text: `El ${p1}.º en hablar (IP)` },
-          { key: 'c', text: 'Ambos hablan al mismo tiempo' },
+          { key: 'a', text: catLabel },
+          { key: 'b', text: seatNum <= 2 ? 'Final (Cuadrícula 3)' : 'Inicio (Cuadrícula 1)' },
+          { key: 'c', text: 'No importa el orden en mesas sin ciegas' },
         ],
         correct: 'a',
-        explanation: `Quien habla más tarde en el orden horario (${p2}.º frente a ${p1}.º) actúa último (IP) en Flop, Turn y River.`,
+        explanation: `En mesa de ${tbl} jugadores, el asiento #${seatNum} pertenece a ${catLabel}.`,
       });
     }
   }

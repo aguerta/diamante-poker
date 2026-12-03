@@ -69,11 +69,11 @@ export function buildBloqueB(): ExamQuestion[] {
     });
   });
 
-  // 65 Side Pot (Pozo Secundario) & Pot Committed scenarios
-  for (let i = 0; i < 65; i++) {
+  // 110 Side Pot (Pozo Secundario) & Pot Committed scenarios
+  for (let i = 0; i < 110; i++) {
     const corto = 4 + (i % 7);
-    const prof = 60 + ((i * 10) % 60);
-    const bet = 12 + (i % 25);
+    const prof = 50 + ((i * 7) % 75);
+    const bet = 10 + (i % 35);
     const isSidePot = i % 2 === 0;
     if (isSidePot) {
       stacks.push({
@@ -409,8 +409,12 @@ export function buildBloqueB(): ExamQuestion[] {
     }
   }
 
-  // 40 C-Bet 1v1 vs Multiway & Sandwich spots
-  const cbetBoards = ['A♠7♥2♦', 'K♦8♣3♥', 'Q♥Q♣5♦', 'J♠J♦4♣', 'A♣6♦2♠', 'K♥5♠2♦', 'T♣T♦3♥', 'Q♠7♣2♦'];
+  // 48 C-Bet 1v1 vs Multiway & Sandwich spots
+  const cbetBoards = [
+    'A♠7♥2♦', 'K♦8♣3♥', 'Q♥Q♣5♦', 'J♠J♦4♣', 'A♣6♦2♠', 'K♥5♠2♦',
+    'T♣T♦3♥', 'Q♠7♣2♦', 'A♦9♠3♣', 'K♣7♦2♥', 'J♥6♠2♦', '9♠9♣4♦',
+    'A♥4♣2♦', 'K♠6♣3♦', 'Q♦8♥2♠', 'T♠6♥3♣',
+  ];
   cbetBoards.forEach((b, idx) => {
     mwList.push({
       id: `b-cbet-1v1-${idx}`,

@@ -204,8 +204,8 @@ export function buildBloqueC(): ExamQuestion[] {
     });
   });
 
-  // 50 Farol Puro vs Semifarol
-  for (let i = 0; i < 50; i++) {
+  // 60 Farol Puro vs Semifarol
+  for (let i = 0; i < 60; i++) {
     const isSemi = i % 2 === 0;
     const outs = 8 + (i % 8);
     if (isSemi) {
@@ -214,7 +214,7 @@ export function buildBloqueC(): ExamQuestion[] {
         block: 'Bloque C',
         category: 'postflop_value',
         topic: 'Semifarol Selectivo',
-        question: `Estás en posición contra un rival profundo (S/ ${70 + (i % 40)}) con un proyecto a las nuts de ${outs} outs en el Flop. ¿Por qué conviene un Semifarol?`,
+        question: `Caso #${i + 1}: Estás en posición contra un rival profundo (S/ ${65 + i}) con un proyecto a las nuts de ${outs} outs en el Flop. ¿Por qué conviene un Semifarol?`,
         options: [
           { key: 'a', text: 'Tienes dos vías de victoria: que bote ahora o ligar tu monstruo en Turn/River' },
           { key: 'b', text: 'Porque el semifarol siempre se hace con 0 outs en el River' },
@@ -229,7 +229,7 @@ export function buildBloqueC(): ExamQuestion[] {
         block: 'Bloque C',
         category: 'postflop_value',
         topic: 'Cero Faroles Puros',
-        question: `Llegas al River con aire total (0% de mejora) frente a un amigo Calling Station de S/ ${60 + (i % 50)}. ¿Debes intentar un farol puro de S/ ${8 + (i % 15)}?`,
+        question: `Caso #${i + 1}: Llegas al River con aire total (0% de mejora) frente a un amigo Calling Station de S/ ${55 + i}. ¿Debes intentar un farol puro de S/ ${7 + (i % 15)}?`,
         options: [
           { key: 'a', text: 'No: elimina los faroles puros casi al 100% contra pagadores' },
           { key: 'b', text: 'Sí: mientras más grande el farol, mejor funciona contra pagadores' },
@@ -396,12 +396,16 @@ export function buildBloqueC(): ExamQuestion[] {
     });
   });
 
-  // Add 35 more deep-stack & River discipline variations to guarantee >= 200 in postflop_archetypes
-  const deepHands = ['AA', 'KK', 'QQ', 'JJ', 'AK (Top Pair)'];
-  const deepBoards = ['9♠8♠7♥2♣K♦', 'J♥T♥8♣3♦9♠', 'Q♣J♣9♦4♥T♠', '8♦7♦6♣2♠J♥', 'T♠9♠7♣3♥Q♦', '7♥6♥5♠2♦A♣', 'K♠Q♠J♣4♦9♥'];
+  // Add 105 deep-stack & River discipline variations to guarantee >= 200 in postflop_archetypes
+  const deepHands = ['AA', 'KK', 'QQ', 'JJ', 'TT', 'AK (Top Pair)', 'AQ (Top Pair)'];
+  const deepBoards = [
+    '9♠8♠7♥2♣K♦', 'J♥T♥8♣3♦9♠', 'Q♣J♣9♦4♥T♠', '8♦7♦6♣2♠J♥', 'T♠9♠7♣3♥Q♦',
+    '7♥6♥5♠2♦A♣', 'K♠Q♠J♣4♦9♥', '9♣8♣6♦2♥T♠', 'J♦9♦7♣3♠Q♥', 'T♥8♥6♠4♣J♦',
+    'Q♠T♠9♥3♣K♦', '7♦6♦4♠2♣9♥', '8♣7♣5♦3♥T♠', 'K♦J♦9♣2♠Q♥', 'A♠J♠T♥4♣K♦',
+  ];
   deepHands.forEach((dh, dIdx) => {
     deepBoards.forEach((db, bIdx) => {
-      const stack = 70 + ((dIdx + bIdx) * 10) % 50;
+      const stack = 60 + ((dIdx * 7 + bIdx * 5) % 60);
       archList.push({
         id: `c-deep-disc-${dIdx}-${bIdx}`,
         block: 'Bloque C',
