@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Award, CheckCircle2, Layers, RotateCcw, Shuffle, XCircle } from 'lucide-react';
 import { DIAMOND_QUIZ } from '../data/diamondQuiz';
 import { EXAM_BANK, ExamBlock, ExamQuestion } from '../data/examBank';
+import { SKILL_LABELS } from '../state/progressStore';
 import { SkillCategory } from '../types/poker';
 
 type ExamMode = 'bank' | 'mock' | 'official';
-type BankFilter = 'all' | ExamBlock | 'failed';
+type BankFilter = 'all' | ExamBlock | 'failed' | SkillCategory;
 
 interface DiamondExamProps {
   bestScore: number | null;
@@ -19,6 +20,8 @@ interface DiamondExamProps {
     examQuestionId?: string
   ) => void;
 }
+
+const ALL_CATEGORIES = Object.keys(SKILL_LABELS) as SkillCategory[];
 
 function shuffleSlice<T>(items: T[], count: number): T[] {
   const arr = [...items];
@@ -42,7 +45,7 @@ export function DiamondExam({
   const [officialAnswers, setOfficialAnswers] = useState<Record<number, 'a' | 'b' | 'c'>>({});
   const [officialSubmitted, setOfficialSubmitted] = useState(false);
 
-  // --- Mock Exam state (15 / 30 / 50 random from 300+) ---
+  // --- Mock Exam state (15 / 30 / 50 random from 2,400) ---
   const [mockSize, setMockSize] = useState<15 | 30 | 50>(30);
   const [mockQuestions, setMockQuestions] = useState<ExamQuestion[]>(() =>
     shuffleSlice(EXAM_BANK, 30)
@@ -50,7 +53,7 @@ export function DiamondExam({
   const [mockAnswers, setMockAnswers] = useState<Record<string, 'a' | 'b' | 'c' | 'd'>>({});
   const [mockSubmitted, setMockSubmitted] = useState(false);
 
-  // --- 300+ Practice Bank Drill state ---
+  // --- 2,400 Practice Bank Drill state ---
   const [bankFilter, setBankFilter] = useState<BankFilter>('all');
   const [bankIndex, setBankIndex] = useState(0);
   const [bankSelected, setBankSelected] = useState<'a' | 'b' | 'c' | 'd' | null>(null);
@@ -62,7 +65,10 @@ export function DiamondExam({
       const list = EXAM_BANK.filter((q) => failedSet.has(q.id));
       return list.length > 0 ? list : EXAM_BANK;
     }
-    return EXAM_BANK.filter((q) => q.block === bankFilter);
+    if (bankFilter === 'Bloque A' || bankFilter === 'Bloque B' || bankFilter === 'Bloque C') {
+      return EXAM_BANK.filter((q) => q.block === bankFilter);
+    }
+    return EXAM_BANK.filter((q) => q.category === bankFilter);
   }, [bankFilter, failedIds]);
 
   const currentBankQ = filteredBank[bankIndex % filteredBank.length];
@@ -94,7 +100,7 @@ export function DiamondExam({
     if (mode !== 'bank') return;
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || document.querySelector('dialog[open]'))) return;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || document.querySelector('dialog[open]'))) return;
 
       if (e.key === ' ' && bankSelected !== null) {
         e.preventDefault();
@@ -134,7 +140,7 @@ export function DiamondExam({
             Centro de Examen Diamante ({EXAM_BANK.length} Ejercicios)
           </h1>
           <p className="panel-subtitle">
-            Entrena con el banco completo de {EXAM_BANK.length} ejercicios, haz simulacros aleatorios o rinde el Quiz Oficial de 15 preguntas.
+            200 ejercicios por cada sub-competencia (12 × 200 = {EXAM_BANK.length}). Practica por tema, haz simulacros o rinde el Quiz Oficial.
           </p>
         </div>
 
@@ -162,11 +168,11 @@ export function DiamondExam({
         </button>
       </div>
 
-      {/* MODE 1: 300+ PRACTICE BANK DRILL */}
+      {/* MODE 1: 2,400 PRACTICE BANK DRILL */}
       {mode === 'bank' && currentBankQ && (
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '0.9rem' }}>
-            <div className="segmented" role="tablist" aria-label="Filtro del banco de examen">
+            <div className="segmented" role="tablist" aria-label="Filtro por bloque">
               <button type="button" className={`seg-btn ${bankFilter === 'all' ? 'active' : ''}`} onClick={() => { setBankFilter('all'); setBankIndex(0); setBankSelected(null); }}>
                 Todos ({EXAM_BANK.length})
               </button>
@@ -184,7 +190,36 @@ export function DiamondExam({
               </button>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+              <select
+                aria-label="Filtrar por sub-competencia"
+                value={ALL_CATEGORIES.includes(bankFilter as SkillCategory) ? bankFilter : ''}
+                onChange={(e) => {
+                  const val = e.target.value as SkillCategory | '';
+                  setBankFilter(val || 'all');
+                  setBankIndex(0);
+                  setBankSelected(null);
+                }}
+                style={{
+                  background: 'var(--bg-input)',
+                  border: '1px solid var(--border-strong)',
+                  borderRadius: '6px',
+                  padding: '0.35rem 0.55rem',
+                  fontSize: '0.84rem',
+                  maxWidth: '100%',
+                }}
+              >
+                <option value="">Sub-competencia (200 c/u)...</option>
+                {ALL_CATEGORIES.map((cat) => {
+                  const totalCat = EXAM_BANK.filter((q) => q.category === cat).length;
+                  return (
+                    <option key={cat} value={cat}>
+                      {SKILL_LABELS[cat]} ({totalCat})
+                    </option>
+                  );
+                })}
+              </select>
+
               <span className="tag">
                 <Layers size={13} /> {(bankIndex % filteredBank.length) + 1} / {filteredBank.length}
               </span>
@@ -211,6 +246,7 @@ export function DiamondExam({
           >
             <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', marginBottom: '0.55rem' }}>
               <span className="tag diamond">{currentBankQ.block}</span>
+              <span className="tag">{SKILL_LABELS[currentBankQ.category]}</span>
               <span className="tag">{currentBankQ.topic}</span>
               {masteredIds.includes(currentBankQ.id) && (
                 <span className="tag emerald">Dominado ✓</span>
@@ -334,7 +370,7 @@ export function DiamondExam({
                   }}
                 >
                   <div style={{ fontSize: '0.75rem', color: 'var(--accent-diamond)', fontWeight: 600, marginBottom: '0.25rem' }}>
-                    {q.block} · {q.topic}
+                    {q.block} · {SKILL_LABELS[q.category]} · {q.topic}
                   </div>
                   <h2 style={{ margin: '0 0 0.65rem', fontSize: '0.95rem' }}>
                     {idx + 1}. {q.question}
@@ -428,7 +464,7 @@ export function DiamondExam({
               <p style={{ margin: '0.25rem 0 0', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
                 {officialScore >= 12
                   ? '¡Nivel Diamante alcanzado! Tu base macro y micro en Soles está lista para la mesa.'
-                  : 'Por debajo de 12/15. Revisa el solucionario debajo y practica en el Banco de 300+.'}
+                  : 'Por debajo de 12/15. Revisa el solucionario debajo y practica en el Banco de 2,400.'}
               </p>
             </div>
           )}
